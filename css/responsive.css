@@ -32,6 +32,7 @@
   }
 
   .reason-link:hover::after { transform: translateX(4px); }
+  .wa-float:hover { color: var(--on-accent); }   /* a:hover pondría el texto blanco sobre blanco */
 
   .plan-cta:hover {
     border-color: var(--fg);
@@ -148,6 +149,9 @@
   /* Ondas más bajas y suaves: en pantallas angostas pasan por detrás del texto */
   :root { --waves-h: clamp(96px, 15vh, 140px); }
   .waves { opacity: .55; }
+
+  /* WhatsApp flotante: en celular el chat queda a un toque desde cualquier sección */
+  .wa-float { display: inline-flex; }
 
   .stage { display: block; }
 

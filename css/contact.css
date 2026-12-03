@@ -164,6 +164,40 @@
   color: var(--muted);
 }
 
+/* ---------- WhatsApp flotante (index.html → .wa-float) ----------
+   Solo en celular y tablet: css/responsive.css lo muestra por debajo de 860px.
+   En computador los botones de cada sección quedan a la vista y bastan */
+.wa-float {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 5;
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 18px 0 14px;
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--on-accent);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .7), 0 0 18px rgba(255, 255, 255, .22);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wa-float svg {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+}
+
+.wa-float:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 /* Entrada al abrir Contacto */
 .contact.enter > * { animation: rise .3s var(--glide) both; }
 .contact.enter > :nth-child(2) { animation-delay: 60ms; }

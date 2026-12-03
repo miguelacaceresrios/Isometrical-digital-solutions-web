@@ -9,7 +9,8 @@ let planCards = [];
 function renderPlans() {
   const section = CATS[cat];
   planCards = section.items.map((it, i) => planCard(it, i));
-  plansBox.replaceChildren(...planCards);
+  // Título de la sección solo para lectores de pantalla: las tarjetas ya dicen qué es cada plan
+  plansBox.replaceChildren(el('h1', 'sr-only', 'Planes y precios'), ...planCards);
   if (section.note) plansBox.append(el('p', 'plans-note', section.note));
   markPlan();
 }

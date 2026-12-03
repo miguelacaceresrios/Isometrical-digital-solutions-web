@@ -31,6 +31,7 @@
   border-radius: 14px;
   color: var(--muted);
   font: inherit;
+  text-decoration: none;               /* cada sección es un enlace (#planes), pero se ve como ícono */
   cursor: pointer;
   transition: color var(--quick) var(--glide);
 }

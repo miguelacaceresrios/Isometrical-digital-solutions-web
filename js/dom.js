@@ -20,6 +20,7 @@ const dCta = document.getElementById('dCta');
 const homeBox = document.getElementById('home');
 const plansBox = document.getElementById('plans');
 const contactBox = document.getElementById('contact');
+const waFloat = document.getElementById('waFloat');
 
 const waves = document.querySelector('.waves');
 

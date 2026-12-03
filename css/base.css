@@ -4,8 +4,8 @@
    seleccionado respira y las ondas siguen vivas al fondo.
    ========================================================= */
 
-/* Base: variables, página, ondas y título. Se carga primero.
-   Orden: base → nav → list → home → plans → contact → team → detail → responsive */
+/* Base: variables, página, ondas y título. Se carga después de las fuentes.
+   Orden: fonts → base → nav → list → home → plans → contact → team → detail → responsive */
 
 /* ---------- Variables ---------- */
 :root {

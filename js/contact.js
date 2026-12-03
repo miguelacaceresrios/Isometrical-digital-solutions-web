@@ -15,7 +15,7 @@ function renderContact() {
 
   // Columna principal: invitación, botones y el correo para copiar
   const main = el('div', 'contact-main');
-  main.append(el('h2', 'contact-heading', section.heading), el('p', 'contact-intro', section.intro));
+  main.append(el('h1', 'contact-heading', section.heading), el('p', 'contact-intro', section.intro));
 
   const actions = el('div', 'contact-actions');
   if (withWhatsApp) actions.append(renderCta(waItem.cta));

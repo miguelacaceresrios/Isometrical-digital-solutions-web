@@ -3,10 +3,12 @@
 //   Lee el estado (cat, item, itemBtns) que vive en app.js. Inicio va en home.js y los planes en plans.js
 // =========================================================
 
+// La sección abierta se marca como página actual: el lector de pantalla la anuncia así
 function renderCats() {
   catBtns.forEach((btn, i) => {
     btn.classList.toggle('on', i === cat);
-    btn.setAttribute('aria-pressed', String(i === cat));
+    if (i === cat) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
   });
   list.setAttribute('aria-label', CATS[cat].label);
 }
@@ -44,10 +46,12 @@ function avatar(view) {
   return box;
 }
 
+// El ítem elegido se marca como actual ("actual" en el lector de pantalla, no "botón presionado")
 function markItem() {
   itemBtns.forEach((btn, i) => {
     btn.classList.toggle('on', i === item);
-    btn.setAttribute('aria-pressed', String(i === item));
+    if (i === item) btn.setAttribute('aria-current', 'true');
+    else btn.removeAttribute('aria-current');
   });
 }
 

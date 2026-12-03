@@ -33,6 +33,8 @@ function showSection() {
   homeBox.hidden = view !== 'home';
   plansBox.hidden = view !== 'plans';
   contactBox.hidden = view !== 'contact';
+  // Inicio y Contacto ya tienen su botón de WhatsApp a la vista; el flotante sobraría
+  waFloat.hidden = !hasWhatsApp() || view === 'home' || view === 'contact';
 
   if (view === 'home') {
     renderHome();
@@ -91,10 +93,16 @@ window.addEventListener('popstate', () => selectCat(catFromHash(), undefined, 'n
 window.addEventListener('hashchange', () => selectCat(catFromHash(), undefined, 'none'));
 
 // ---------- Clics y tamaño de pantalla ----------
-catBtns.forEach((btn, i) => btn.addEventListener('click', () => {
+// Las secciones son enlaces (#planes): con Ctrl, Cmd, Shift o la rueda del mouse se abren
+// en otra pestaña como cualquier enlace; un clic normal cambia de sección sin recargar
+catBtns.forEach((btn, i) => btn.addEventListener('click', (e) => {
+  if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
   cancelDwell(btn);
   selectCat(i);
 }));
+
+waFloat.href = wa(HELLO_CHAT);
 
 // ---------- Cursor quieto sobre la barra ----------
 // Con mouse, dejar el cursor sobre una sección la abre sin hacer clic, como en la consola.
