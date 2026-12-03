@@ -3,13 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Isometrical Digital Solutions</title>
+<title>Software para su negocio · Isometrical Digital Solutions</title>
 <meta name="description" content="Desarrollamos sistemas web y de escritorio para negocios pequeños en Colombia.">
+<link rel="canonical" href="https://www.isometricaldigitalsolutions.com/">
+<!-- Vista previa al compartir el enlace (WhatsApp, Facebook, LinkedIn): la imagen es og.png, de 1200×630 -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Isometrical Digital Solutions">
-<meta property="og:title" content="Isometrical Digital Solutions">
+<meta property="og:url" content="https://www.isometricaldigitalsolutions.com/">
+<meta property="og:title" content="Isometrical Digital Solutions · Software para su negocio">
 <meta property="og:description" content="Desarrollamos sistemas web y de escritorio para negocios pequeños en Colombia.">
+<meta property="og:image" content="https://www.isometricaldigitalsolutions.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Isometrical Digital Solutions: software para su negocio">
 <meta property="og:locale" content="es_CO">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -20,6 +28,7 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/nav.css">
 <link rel="stylesheet" href="css/list.css">
+<link rel="stylesheet" href="css/home.css">
 <link rel="stylesheet" href="css/plans.css">
 <link rel="stylesheet" href="css/contact.css">
 <link rel="stylesheet" href="css/team.css">
@@ -29,6 +38,7 @@
 <script src="js/content.js" defer></script>
 <script src="js/dom.js" defer></script>
 <script src="js/render.js" defer></script>
+<script src="js/home.js" defer></script>
 <script src="js/plans.js" defer></script>
 <script src="js/contact.js" defer></script>
 <script src="js/team.js" defer></script>
@@ -78,15 +88,20 @@
   </nav>
 
   <main class="stage">
+    <!-- Sin JavaScript la página no se arma: al menos quedan los datos de contacto (los mismos de js/content.js) -->
+    <noscript>
+      <p class="noscript">Para ver la página, active JavaScript en su navegador. También puede escribirnos por WhatsApp al +57 312 343 8422 o al correo isometricaldevteam@gmail.com.</p>
+    </noscript>
+    <!-- Inicio: la propuesta y las razones a la vista (js/home.js) -->
+    <div class="home" id="home" hidden></div>
     <div class="list" role="group" aria-label="Inicio"></div>
     <section class="detail" aria-live="polite">
-      <div class="d-avatar" id="dAvatar" hidden><img alt=""><i class="presence"></i></div>
+      <div class="d-avatar" id="dAvatar" hidden><img alt=""></div>
       <p class="d-sub" id="dSub"></p>
       <h1 class="d-title" id="dTitle"></h1>
       <div class="d-body" id="dBody"></div>
       <ul class="d-features" id="dFeatures" hidden></ul>
       <p class="d-pay" id="dPay" hidden></p>
-      <p class="d-status" id="dStatus" hidden></p>
       <ul class="d-points" id="dPoints" hidden></ul>
       <div id="dCta"></div>
     </section>

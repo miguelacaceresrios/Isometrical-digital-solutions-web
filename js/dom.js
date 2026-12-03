@@ -1,6 +1,6 @@
 // =========================================================
 //   Elementos de la página y utilidades compartidas
-//   Orden de carga (index.html): content → dom → render → team → motion → app
+//   Orden de carga (index.html): content → dom → render → home → plans → contact → team → motion → app
 // =========================================================
 
 // ---------- Elementos ----------
@@ -15,9 +15,9 @@ const dTitle = document.getElementById('dTitle');
 const dBody = document.getElementById('dBody');
 const dFeatures = document.getElementById('dFeatures');
 const dPay = document.getElementById('dPay');
-const dStatus = document.getElementById('dStatus');
 const dPoints = document.getElementById('dPoints');
 const dCta = document.getElementById('dCta');
+const homeBox = document.getElementById('home');
 const plansBox = document.getElementById('plans');
 const contactBox = document.getElementById('contact');
 
@@ -57,7 +57,7 @@ function itemIndex(slug, key) {
 // minimumFractionDigits va explícito: Safari viejo falla si solo se da el máximo
 const money = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
-// Cada sección elige cómo se ve (content.js → view): 'plans' tarjetas de precios,
+// Cada sección elige cómo se ve (content.js → view): 'home' portada, 'plans' tarjetas de precios,
 // 'contact' panel de contacto; sin view, lista y detalle
 function currentView() {
   return CATS[cat].view || 'list';

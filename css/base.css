@@ -5,7 +5,7 @@
    ========================================================= */
 
 /* Base: variables, página, ondas y título. Se carga primero.
-   Orden: base → nav → list → plans → team → detail → responsive */
+   Orden: base → nav → list → home → plans → contact → team → detail → responsive */
 
 /* ---------- Variables ---------- */
 :root {
@@ -25,8 +25,7 @@
   --move: .22s;                             /* movimiento y tamaño */
   --breath: 3.2s;                           /* ritmo del brillo de lo seleccionado */
   --dwell: 400ms;                           /* cursor quieto sobre una sección hasta abrirla (DWELL_MS en js/app.js) */
-  --online: #4ADE80;                        /* punto de "activo" en el equipo, como en la consola */
-  --page: 1120px;                           /* ancho máximo del contenido */
+  --page: 1120px;                         /* ancho máximo del contenido */
   --gutter: clamp(20px, 5vw, 72px);         /* margen a los lados */
   --waves-h: clamp(150px, 26vh, 260px);     /* alto de la franja de ondas al pie */
 
@@ -178,6 +177,16 @@ a { color: var(--muted); }
 @keyframes letter {
   from { opacity: 0; translate: 0 10px; }
   to { opacity: 1; translate: 0 0; }
+}
+
+/* Aviso sin JavaScript (index.html → noscript) */
+.noscript {
+  max-width: 54ch;
+  margin: 0;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--soft);
 }
 
 .sr-only {

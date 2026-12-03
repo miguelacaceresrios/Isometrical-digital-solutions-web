@@ -1,5 +1,5 @@
 /* =========================================================
-   EQUIPO · lista de amigos de GitHub
+   EQUIPO · lista de amigos (nombre y rol desde content.js, foto desde GitHub)
    ========================================================= */
 
 /* ---------- Equipo: lista de amigos ----------
@@ -13,7 +13,7 @@
 
 .item.friend.on .it-t { font-size: 21px; }
 
-/* En la lista de amigos todos muestran su estado, no solo el elegido */
+/* En la lista de amigos todos muestran su rol (o su usuario), no solo el elegido */
 .item.friend .it-s {
   max-height: 3em;
   margin-top: 1px;
@@ -48,22 +48,6 @@
   box-shadow: 0 0 16px rgba(255, 255, 255, .18);
 }
 
-.presence {
-  position: absolute;
-  right: -3px;
-  bottom: -3px;
-  width: 10px;
-  height: 10px;
-  border: 2px solid var(--bg);
-  border-radius: 50%;
-  background: #555555;
-}
-
-.presence.on {
-  background: var(--online);
-  box-shadow: 0 0 8px rgba(74, 222, 128, .6);
-}
-
 .d-avatar {
   position: relative;
   width: 76px;
@@ -73,16 +57,7 @@
   box-shadow: 0 0 22px rgba(255, 255, 255, .14);
 }
 
-.d-avatar .presence {
-  right: -4px;
-  bottom: -4px;
-  width: 16px;
-  height: 16px;
-  border-width: 3px;
-}
-
-.d-avatar[hidden],
-.d-status[hidden] { display: none; }
+.d-avatar[hidden] { display: none; }
 
 /* Foto a la izquierda del @usuario y el nombre; lo demás debajo a todo el ancho */
 .detail.person {
@@ -105,30 +80,6 @@
 .detail.person .d-title {
   margin-bottom: 0;
   font-size: clamp(28px, 3vw, 42px);   /* los nombres completos son largos */
-}
-
-.d-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: var(--space-4) 0 0;
-  font-size: 15px;
-  font-weight: 400;
-  color: var(--muted);
-}
-
-.d-status::before {
-  content: '';
-  flex: 0 0 auto;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #555555;
-}
-
-.d-status.on::before {
-  background: var(--online);
-  box-shadow: 0 0 8px rgba(74, 222, 128, .6);
 }
 
 .detail.person .d-body { margin-top: var(--space-5); }

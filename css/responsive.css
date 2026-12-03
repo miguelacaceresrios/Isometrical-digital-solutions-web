@@ -22,6 +22,17 @@
 
   .cta:hover:active { transform: translate(var(--mx), var(--my)) scale(.97); }
 
+  /* Botón secundario: al pasar el cursor se rellena, y el principal de al lado cede el relleno */
+  .cta.cta-ghost:hover { background: var(--fg); }
+
+  :is(.home-actions, .contact-actions):has(.cta-ghost:hover) .cta:not(.cta-ghost) {
+    background: var(--bg);
+    color: var(--fg);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3);
+  }
+
+  .reason-link:hover::after { transform: translateX(4px); }
+
   .plan-cta:hover {
     border-color: var(--fg);
     background: var(--fg);
@@ -63,6 +74,13 @@
   .d-points { margin-top: 18px; }
   .cta { margin-top: 24px; }
 
+  /* Inicio: la propuesta y las tarjetas caben en la primera pantalla */
+  .home-title { font-size: clamp(34px, 4vw, 54px); }
+  .home-body { font-size: 17px; }
+  .home-actions { margin-top: var(--space-5); }
+  .home-reasons { margin-top: var(--space-5); }
+  .reason { padding: var(--space-4) var(--space-5); }
+
   /* Tarjetas de Planes más compactas */
   .plan { padding: var(--space-5) var(--space-5) var(--space-4); }
   .plan-price { min-height: 34px; margin-top: var(--space-3); }
@@ -93,7 +111,7 @@
 
   .detail.service .d-pay,
   .detail.service .cta { margin-top: var(--space-4); }
-  .contact-email { margin-top: var(--space-5); }
+  .contact-or { margin-top: var(--space-5); }
   .contact-side { padding: var(--space-5); }
 }
 
@@ -119,11 +137,18 @@
   }
 
   .cat .lbl { white-space: nowrap; }
+
+  /* Inicio: las razones en dos columnas */
+  .home-reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ---------- Tablet y celular: el detalle se abre debajo del ítem activo ----------
    El corte de 860px también está en js/dom.js (compact) */
 @media (max-width: 860px) {
+  /* Ondas más bajas y suaves: en pantallas angostas pasan por detrás del texto */
+  :root { --waves-h: clamp(96px, 15vh, 140px); }
+  .waves { opacity: .55; }
+
   .stage { display: block; }
 
   .list .detail {
@@ -133,8 +158,7 @@
 
   .list .d-sub,
   .list .d-title,
-  .list .d-avatar,
-  .list .d-status { display: none; }
+  .list .d-avatar { display: none; }
 
   .list .detail.person { display: block; }
   .list .detail.person .d-body { margin-top: 0; }
@@ -157,27 +181,52 @@
   }
 }
 
-/* ---------- Celular: barra en dos filas, cuatro arriba y tres abajo centradas ---------- */
+/* ---------- Celular: cabecera compacta, barra en dos filas (cuatro arriba y tres abajo centradas) ----------
+   El título y la barra ocupan menos de un tercio de la pantalla: lo primero que se ve es el contenido */
 @media (max-width: 640px) {
+  :root {
+    --gap-top: 20px;
+    --gap-header: 14px;
+    --gap-stage: 22px;
+  }
+
   /* El título en dos líneas; el tamaño sigue al ancho para que DIGITAL SOLUTIONS quepa entero */
   .brand { font-size: min(26px, calc((100vw - 48px) / 16.5)); }
 
   .bar {
     flex-wrap: wrap;
     justify-content: center;
-    gap: 4px 0;
+    gap: 2px 0;
+    padding-top: 4px;
   }
 
   .cat {
     flex: 0 0 25%;
     box-sizing: border-box;
-    padding: 14px 2px 10px;
+    gap: 6px;
+    padding: 8px 2px 6px;
+  }
+
+  .cat svg {
+    width: 28px;
+    height: 28px;
   }
 
   .cat .lbl {
-    font-size: 13px;
+    font-size: 12px;
     white-space: normal;
     text-align: center;
+  }
+
+  /* Inicio: una tarjeta debajo de la otra y botones a todo el ancho, fáciles de tocar */
+  .home-body { font-size: 17px; }
+  .home-reasons { grid-template-columns: 1fr; gap: var(--space-3); }
+  .reason { padding: var(--space-4) var(--space-5); }
+
+  .home-actions .cta,
+  .contact-actions .cta {
+    flex: 1 1 auto;
+    justify-content: center;
   }
 }
 
@@ -191,6 +240,8 @@
   .item.on .dot,
   .list.enter .item,
   .detail.enter,
+  .home.enter .home-hero,
+  .home.enter .reason,
   .plans.enter .plan,
   .plans.enter .plans-note,
   .contact.enter > *,
@@ -209,5 +260,6 @@
   .it-t,
   .it-s,
   .avatar,
+  .reason-link::after,
   .cta { transition: none; }
 }

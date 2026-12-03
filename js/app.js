@@ -1,6 +1,6 @@
 // =========================================================
 //   La aplicación: estado, navegación, teclado y arranque
-//   Se carga al final; usa lo definido en dom, render, plans, contact, team y motion
+//   Se carga al final; usa lo definido en dom, render, home, plans, contact, team y motion
 // =========================================================
 
 // ---------- Estado ----------
@@ -9,7 +9,9 @@ let item = 0;
 let itemBtns = [];
 
 // ---------- Acciones ----------
-function selectCat(i, start) {
+// record: 'push' deja la sección en el historial (clics), 'replace' cambia la dirección sin sumar
+// pasos (flechas y cursor quieto) y 'none' no la toca (ya la cambió el navegador: atrás o adelante)
+function selectCat(i, start, record = 'push') {
   if (i === -1) return;
   if (i === cat) {
     if (start !== undefined) selectItem(start);
@@ -17,22 +19,25 @@ function selectCat(i, start) {
   }
   cat = i;
   item = start ?? 0;
-  if (CATS[cat].slug === 'equipo') loadTeam();
-  syncHash();
+  if (record !== 'none') syncHash(record === 'push');
   renderCats();
   showSection();
 }
 
-// Pinta la sección actual según su vista (content.js → view): tarjetas, panel de contacto o lista y detalle
+// Pinta la sección actual según su vista (content.js → view): portada, tarjetas, panel de contacto o lista y detalle
 function showSection() {
   const view = currentView();
   stage.classList.toggle('show-custom', view !== 'list');
   list.hidden = view !== 'list';
   detail.hidden = view !== 'list';
+  homeBox.hidden = view !== 'home';
   plansBox.hidden = view !== 'plans';
   contactBox.hidden = view !== 'contact';
 
-  if (view === 'plans') {
+  if (view === 'home') {
+    renderHome();
+    replay(homeBox);
+  } else if (view === 'plans') {
     renderPlans();
     replay(plansBox);
     // "Ver precio" desde Servicios: en celular la tarjeta elegida debe quedar a la vista
@@ -57,7 +62,7 @@ function selectItem(i) {
     markPlan();
     return;
   }
-  if (view === 'contact') return; // el panel de contacto muestra todo a la vez
+  if (view !== 'list') return; // la portada y el panel de contacto muestran todo a la vez
   markItem();
   renderDetail();
   placeDetail();
@@ -72,12 +77,18 @@ function catFromHash() {
   return i === -1 ? 0 : i;
 }
 
-// Inicio deja la dirección limpia; replaceState no llena el historial al navegar con flechas
-function syncHash() {
-  history.replaceState(null, '', cat === 0 ? location.pathname + location.search : '#' + CATS[cat].slug);
+// Inicio deja la dirección limpia. Cada sección abierta con clic suma un paso al historial:
+// "atrás" (sobre todo en Android, al llegar desde WhatsApp) vuelve a la sección anterior
+// en vez de sacar al visitante de la página
+function syncHash(push) {
+  const url = cat === 0 ? location.pathname + location.search : '#' + CATS[cat].slug;
+  if (push) history.pushState(null, '', url);
+  else history.replaceState(null, '', url);
 }
 
-window.addEventListener('hashchange', () => selectCat(catFromHash()));
+// Atrás, adelante o un enlace con #: el navegador ya cambió la dirección, solo falta pintar
+window.addEventListener('popstate', () => selectCat(catFromHash(), undefined, 'none'));
+window.addEventListener('hashchange', () => selectCat(catFromHash(), undefined, 'none'));
 
 // ---------- Clics y tamaño de pantalla ----------
 catBtns.forEach((btn, i) => btn.addEventListener('click', () => {
@@ -103,20 +114,16 @@ catBtns.forEach((btn, i) => {
     btn.classList.add('arming');
     dwellTimer = setTimeout(() => {
       btn.classList.remove('arming');
-      selectCat(i);
+      selectCat(i, undefined, 'replace');
     }, DWELL_MS);
   });
   btn.addEventListener('pointerleave', () => cancelDwell(btn));
 });
 
-// Los perfiles empiezan a cargar apenas el cursor o el foco llegan a Equipo
-const teamBtn = catBtns[catIndex('equipo')];
-teamBtn.addEventListener('pointerenter', loadTeam);
-teamBtn.addEventListener('focus', loadTeam);
 compact.addEventListener('change', placeDetail);
 
 // ---------- Teclado ----------
-// Flechas izquierda/derecha en la barra; abajo entra a la lista
+// Flechas izquierda/derecha en la barra; abajo entra a la sección
 bar.addEventListener('keydown', (e) => {
   const last = catBtns.length - 1;
   let n = null;
@@ -126,14 +133,16 @@ bar.addEventListener('keydown', (e) => {
   else if (e.key === 'End') n = last;
   else if (e.key === 'ArrowDown') {
     e.preventDefault();
-    if (isPlans()) planCards[item]?.querySelector('.plan-cta').focus();
-    else if (currentView() === 'contact') contactBox.querySelector('.cta')?.focus();
+    const view = currentView();
+    if (view === 'plans') planCards[item]?.querySelector('.plan-cta').focus();
+    else if (view === 'home') homeBox.querySelector('.cta')?.focus();
+    else if (view === 'contact') contactBox.querySelector('.cta')?.focus();
     else itemBtns[item]?.focus();
     return;
   }
   if (n === null) return;
   e.preventDefault();
-  selectCat(n);
+  selectCat(n, undefined, 'replace');
   catBtns[n].focus();
 });
 
@@ -180,12 +189,12 @@ plansBox.addEventListener('keydown', (e) => {
   planCards[n].querySelector('.plan-cta').focus();
 });
 
-// Panel de contacto: arriba vuelve a la barra; Tab recorre sus botones
-contactBox.addEventListener('keydown', (e) => {
+// Portada y panel de contacto: arriba vuelve a la barra; Tab recorre sus botones
+[homeBox, contactBox].forEach((box) => box.addEventListener('keydown', (e) => {
   if (e.key !== 'ArrowUp') return;
   e.preventDefault();
   catBtns[cat].focus();
-});
+}));
 
 plansBox.addEventListener('focusin', (e) => {
   const card = e.target.closest('.plan');
@@ -193,6 +202,5 @@ plansBox.addEventListener('focusin', (e) => {
 });
 
 // ---------- Arranque ----------
-if (CATS[cat].slug === 'equipo') loadTeam();
 renderCats();
 showSection();

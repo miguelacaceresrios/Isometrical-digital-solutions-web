@@ -9,9 +9,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Enviar mensaje a Discord
+        # Los datos del commit entran como variables y jq arma el JSON: un apóstrofe, unas comillas
+        # o un mensaje de varias líneas ya no rompen el envío ni se ejecutan como comandos.
+        # allowed_mentions vacío: un "@everyone" en un commit no le suena a todo el servidor.
+        # --fail deja el paso en rojo si Discord rechaza el mensaje, en vez de marcar ✅ sin avisar
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          REPO: ${{ github.repository }}
+          AUTHOR: ${{ github.actor }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+          URL: ${{ github.event.head_commit.url }}
         run: |
-          curl -X POST -H "Content-Type: application/json" \
-          -d '{
-            "content": "🔔 **Nuevo push en el repositorio**\n📁 Repo: ${{ github.repository }}\n👤 Autor: ${{ github.actor }}\n💬 Mensaje: ${{ github.event.head_commit.message }}\n🔗 Ver cambios: ${{ github.event.head_commit.url }}"
-          }' \
-          ${{ secrets.DISCORD_WEBHOOK }}
+          jq -n --arg repo "$REPO" --arg author "$AUTHOR" --arg message "$MESSAGE" --arg url "$URL" '{
+            content: "🔔 **Nuevo push en el repositorio**\n📁 Repo: \($repo)\n👤 Autor: \($author)\n💬 Mensaje: \($message | .[0:1500])\n🔗 Ver cambios: \($url)",
+            allowed_mentions: { parse: [] }
+          }' | curl --fail --silent --show-error -X POST -H "Content-Type: application/json" --data @- "$DISCORD_WEBHOOK"

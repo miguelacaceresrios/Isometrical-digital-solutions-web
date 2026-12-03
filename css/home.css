@@ -1,0 +1,132 @@
+/* =========================================================
+   INICIO · la propuesta y las razones a la vista
+   Como Planes y Contacto, oculta la lista y el detalle (js/app.js → showSection)
+   ========================================================= */
+
+.home-hero { max-width: 780px; }
+
+.home-eyebrow {
+  margin: 0 0 var(--space-3);
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.home-title {
+  margin: 0;
+  font-size: clamp(38px, 4.8vw, 66px);
+  font-weight: 300;
+  line-height: 1.06;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+.home-body {
+  max-width: 50ch;
+  margin: var(--space-4) 0 0;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--soft);
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.home-actions .cta { margin-top: 0; }
+
+/* ---------- Botón secundario: mismo tamaño que el principal, solo con borde ----------
+   Lo usan "Ver planes" en Inicio y "Escribir correo" en Contacto. El borde es una sombra
+   interior: no suma alto, así los dos botones quedan parejos */
+.cta.cta-ghost {
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3);
+  transition: background-color var(--quick) var(--glide), color var(--quick) var(--glide), box-shadow var(--quick) var(--glide), transform var(--move) var(--spring);
+}
+
+/* ---------- Razones: tarjetas lado a lado ----------
+   Fondo sólido, como las de Planes: las ondas no cruzan el texto */
+.home-reasons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-top: clamp(32px, 6vh, 56px);
+}
+
+.reason {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .012) 60%), var(--bg);
+}
+
+.reason-sub {
+  margin: 0 0 var(--space-2);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.reason-title {
+  margin: 0;
+  font-family: var(--friendly);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.reason-body {
+  margin: var(--space-3) 0 0;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--soft);
+}
+
+/* Enlace al pie de la tarjeta: lleva a la sección que amplía la razón */
+.reason-link {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: var(--space-4) 0 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.reason-link::after {
+  content: '→';
+  display: inline-block;
+  margin-left: 6px;
+  transition: transform var(--move) var(--spring);
+}
+
+.reason-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Entrada al abrir Inicio: la propuesta y luego las tarjetas en cascada */
+.home.enter .home-hero { animation: rise .3s var(--glide) both; }
+
+.home.enter .reason {
+  animation: rise .3s var(--glide) both;
+  animation-delay: calc(80ms + var(--i, 0) * 40ms);
+}

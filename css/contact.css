@@ -1,5 +1,5 @@
 /* =========================================================
-   CONTACTO · panel con el correo y qué contarnos
+   CONTACTO · WhatsApp primero, el correo para copiar y qué contarnos
    Igual que Planes, oculta la lista y el detalle (js/app.js → showSection)
    ========================================================= */
 
@@ -37,7 +37,9 @@
   color: var(--soft);
 }
 
-/* ---------- El correo, grande y fácil de copiar ---------- */
+/* ---------- El correo, segunda opción: grande y fácil de copiar ---------- */
+.contact-or { margin-top: var(--space-6); }
+
 .contact-email {
   display: flex;
   flex-wrap: wrap;
@@ -46,7 +48,6 @@
   width: fit-content;
   max-width: 100%;
   box-sizing: border-box;
-  margin-top: var(--space-6);
   padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
   border: 1px solid rgba(255, 255, 255, .14);
   border-radius: 14px;
@@ -99,23 +100,8 @@
   outline-offset: 3px;
 }
 
-.contact-actions .contact-whatsapp-cta {
-  border: 1px solid rgba(255, 255, 255, .3);
-  background: var(--bg);
-  color: var(--fg);
-}
-
-.contact-actions:has(.contact-whatsapp-cta:hover) .contact-email-cta {
-  border: 1px solid rgba(255, 255, 255, .3);
-  background: var(--bg);
-  color: var(--fg);
-}
-
-.contact-actions:has(.contact-whatsapp-cta:hover) .contact-whatsapp-cta {
-  border-color: var(--fg);
-  background: var(--fg);
-  color: var(--on-accent);
-}
+/* El botón secundario (correo) usa .cta-ghost, en css/home.css; al pasar el cursor
+   por él, los dos botones se intercambian el relleno (css/responsive.css → Mouse) */
 
 .contact-note {
   margin: var(--space-3) 0 0;

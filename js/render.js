@@ -1,6 +1,6 @@
 // =========================================================
 //   Pintar: barra, lista y detalle (incluye las fotos del equipo)
-//   Lee el estado (cat, item, itemBtns) que vive en app.js. Los planes van en plans.js
+//   Lee el estado (cat, item, itemBtns) que vive en app.js. Inicio va en home.js y los planes en plans.js
 // =========================================================
 
 function renderCats() {
@@ -24,7 +24,7 @@ function renderList() {
   markItem();
 }
 
-// Contenido de una fila: punto y textos, o foto y estado si es un integrante del equipo
+// Contenido de una fila: punto y textos, o foto si es un integrante del equipo
 function fillRow(btn, it) {
   const view = it.github ? friendView(it) : it;
   const text = el('span', 'itx');
@@ -35,15 +35,12 @@ function fillRow(btn, it) {
 
 function avatar(view) {
   const box = el('span', 'avatar');
-  if (view.avatar) {
-    const img = el('img');
-    img.alt = '';
-    img.loading = 'lazy';
-    img.addEventListener('error', () => img.remove()); // usuario inexistente: queda el recuadro gris
-    img.src = view.avatar;
-    box.append(img);
-  }
-  box.append(el('i', view.online ? 'presence on' : 'presence'));
+  const img = el('img');
+  img.alt = '';
+  img.loading = 'lazy';
+  img.addEventListener('error', () => img.remove()); // sin foto: queda el recuadro gris
+  img.src = view.avatar;
+  box.append(img);
   return box;
 }
 
@@ -60,14 +57,11 @@ function renderDetail() {
   renderAvatar(view);
   dSub.textContent = it.github ? view.detailSub : view.sub;
   dTitle.textContent = view.title;
-  dBody.replaceChildren(...view.body.split('\n\n').map((text) => el('p', '', text)));
+  // Un integrante sin descripción muestra solo foto, nombre y enlace
+  const paragraphs = view.body ? view.body.split('\n\n') : [];
+  dBody.replaceChildren(...paragraphs.map((text) => el('p', '', text)));
+  dBody.hidden = paragraphs.length === 0;
   renderService(it);
-
-  dStatus.hidden = !view.status;
-  if (view.status) {
-    dStatus.textContent = view.status.text;
-    dStatus.classList.toggle('on', view.status.online);
-  }
 
   const points = view.points || [];
   dPoints.replaceChildren(...points.map((x) => el('li', '', x)));
@@ -103,7 +97,6 @@ function renderAvatar(view) {
     img.style.visibility = '';
     img.src = view.avatar;
   }
-  dAvatar.querySelector('.presence').className = view.online ? 'presence on' : 'presence';
 }
 
 // Si la foto no existe se oculta y queda el recuadro gris
@@ -111,9 +104,11 @@ dAvatar.querySelector('img').addEventListener('error', (e) => {
   e.target.style.visibility = 'hidden';
 });
 
-function renderCta(cta) {
+// Botón de una sección: abre un enlace (WhatsApp, correo) o lleva a otra sección.
+// className cambia su aspecto: 'cta' es el botón blanco, 'cta cta-ghost' el de borde, 'reason-link' un enlace
+function renderCta(cta, className = 'cta') {
   if (cta.href) {
-    const link = el('a', 'cta', cta.label);
+    const link = el('a', className, cta.label);
     link.href = cta.href;
     if (cta.href.startsWith('http')) {
       link.target = '_blank';
@@ -121,14 +116,14 @@ function renderCta(cta) {
     }
     return link;
   }
-  const btn = el('button', 'cta', cta.label);
+  const btn = el('button', className, cta.label);
   btn.type = 'button';
   // Con item, abre directo ese plan o ítem: "Ver precio" de Página web cae en Página web
   btn.addEventListener('click', () => selectCat(catIndex(cta.section), cta.item ? itemIndex(cta.section, cta.item) : undefined));
   return btn;
 }
 
-// En celular y tablet el detalle va justo debajo del ítem activo (Planes y Contacto no tienen lista ni detalle)
+// En celular y tablet el detalle va justo debajo del ítem activo (Inicio, Planes y Contacto no tienen lista ni detalle)
 function placeDetail() {
   if (currentView() !== 'list') return;
   if (compact.matches) itemBtns[item].after(detail);

@@ -9,15 +9,19 @@ qué hacemos, cuánto cuesta, quiénes somos y cómo escribirnos. Está inspirad
 
 Cada sección de `CATS` puede tener un campo `view`:
 
-- sin `view`: lista a la izquierda y detalle a la derecha (Inicio, Servicios, Proyectos, Cómo trabajamos, Equipo);
+- `view: 'home'`: la portada, con la propuesta y las razones a la vista de una vez (Inicio);
+- sin `view`: lista a la izquierda y detalle a la derecha (Servicios, Proyectos, Cómo trabajamos, Equipo);
 - `view: 'plans'`: las tarjetas de precios lado a lado;
 - `view: 'contact'`: el panel de contacto.
 
 ### Cosas que conviene saber
 
-- **Enlaces por sección:** `https://www.isometricaldigitalsolutions.com/#planes`, `…/#contacto`, etc. abren directamente esa sección. Sirven para compartir por WhatsApp o redes.
-- **Teclado:** izquierda y derecha recorren la barra; abajo entra a la lista o a las tarjetas; arriba desde el primer ítem vuelve a la barra.
-- **GitHub permite 60 consultas por hora sin cuenta.** Cada integrante usa 2, así que los perfiles se guardan 3 horas en el navegador del visitante. Si GitHub no responde, se ve el usuario y un recuadro gris en lugar de la foto.
+- **WhatsApp es el canal principal.** Los botones para clientes abren el chat con el mensaje ya escrito (`chat()` en `content.js`). El correo queda como segunda opción en Contacto y para quien quiere unirse al equipo.
+- **Plantillas:** un ítem cuyo título sigue entre `[corchetes]` no se publica. Llene el dato real y aparece solo.
+- **Equipo:** nombre, rol y descripción se escriben a mano en `TEAM`. De GitHub solo salen la foto y el enlace al perfil, así que no hay límite de consultas ni aparece lo que cada quien tenga en su perfil.
+- **Enlaces por sección:** `https://www.isometricaldigitalsolutions.com/#planes`, `…/#contacto`, etc. abren directamente esa sección. Sirven para compartir por WhatsApp o redes. Cada sección abierta con clic queda en el historial: "atrás" vuelve a la anterior.
+- **Vista previa al compartir:** la imagen es `og.png` (1200×630). Si cambia la propuesta, actualícela.
+- **Teclado:** izquierda y derecha recorren la barra; abajo entra a la sección; arriba desde lo primero vuelve a la barra.
 - **Fuentes:** Michroma solo para el título, Outfit para nombres y precios de los planes, e Inter para todo lo demás.
 - **Movimiento reducido:** si el sistema del visitante lo pide, la página queda quieta. Respete esto en todo lo nuevo que se mueva.
 
@@ -34,3 +38,4 @@ Cada sección de `CATS` puede tener un campo `view`:
 - Vercel publica solo cada push a `main`. No hay paso de build: se sirven tal cual los archivos de la raíz del repo (Root Directory vacío).
 - El dominio `isometricaldigitalsolutions.com` lleva a `www.isometricaldigitalsolutions.com`.
 - El DNS está en Cloudflare: `A @ → 76.76.21.21` y `CNAME www → cname.vercel-dns.com`, los dos en **Solo DNS** (nube gris). Con el proxy activo, el HTTPS de Vercel deja de funcionar (error 525).
+- Los headers de seguridad están en `vercel.json`. La política de contenido (`Content-Security-Policy`) solo deja cargar lo que la página usa hoy: sus propios archivos, Google Fonts y las fotos de GitHub. Si suman un servicio externo (analítica, mapas, un video), agréguelo ahí o el navegador lo bloquea.

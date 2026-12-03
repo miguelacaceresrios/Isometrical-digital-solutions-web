@@ -1,12 +1,15 @@
 // =========================================================
 //   Textos de la página
 //   Cada sección es un botón de la barra, en el mismo orden que en index.html.
-//   Los textos entre [corchetes] se reemplazan por los datos reales.
+//   Los textos entre [corchetes] se reemplazan por los datos reales. Un ítem cuyo título
+//   sigue entre corchetes es plantilla: no se publica hasta tener el dato real (final del archivo).
 //
 //   Sección:  slug (su enlace: …/#slug), label, items
-//             view (opcional): 'plans' = tarjetas de precios, 'contact' = panel de contacto;
+//             view (opcional): 'home' = portada con la propuesta y las razones a la vista,
+//             'plans' = tarjetas de precios, 'contact' = panel de contacto;
 //             sin view, la sección se ve como lista y detalle
 //   Ítem:     title, sub, body, points (opcional), cta (opcional)
+//   Portada:  el primer ítem es la propuesta (cta y cta2); los demás, las razones para elegirnos
 //   Servicio: además features [{ name, desc }] (qué incluye) y pay (cómo se paga)
 //   Plan:     además key, model (tipo de pago), price, packages [{ name, desc, amount }], terms, includes,
 //             featured y badge (etiqueta arriba a la derecha). La sección Planes lleva además note (nota al pie)
@@ -14,9 +17,11 @@
 //   cta:      { label, section: 'slug' }             lleva a otra sección
 //             { label, section: 'slug', item: key }  lleva a un ítem de esa sección
 //             { label, href: '…' }                   abre un enlace
+//             chat('Pedir', 'Hola, …')               abre WhatsApp con el mensaje ya escrito
 // =========================================================
 
 // ---------- Datos de contacto (se llenan una sola vez) ----------
+// Si cambian, actualícelos también en el aviso <noscript> de index.html
 const WHATSAPP = '573123438422';             // solo dígitos, con el 57 adelante
 const WHATSAPP_VISIBLE = '+57 312 343 8422';  // como se lee en pantalla
 const EMAIL = 'isometricaldevteam@gmail.com';
@@ -45,12 +50,11 @@ const JOIN_DRAFT = [
   'Gracias.'
 ].join('\n');
 
-// El correo es el canal principal: cada botón abre un correo con el asunto y el borrador ya escritos
+// Cada correo se abre con el asunto y el borrador ya escritos
 function mail(subject, body = DRAFT) {
   return `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
-// WhatsApp es la segunda opción y solo aparece en Contacto cuando WHATSAPP ya tiene un número
 function wa(text) {
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
 }
@@ -59,7 +63,16 @@ function hasWhatsApp() {
   return !WHATSAPP.startsWith('[');
 }
 
+// WhatsApp es el canal principal: el negocio que pasamos del cuaderno a un sistema ya vive ahí.
+// Cada botón abre el chat con el mensaje escrito; sin número, el mismo botón abre un correo
+function chat(action, text) {
+  return hasWhatsApp()
+    ? { label: `${action} por WhatsApp`, href: wa(text) }
+    : { label: `${action} por correo`, href: mail(text) };
+}
+
 const HELLO = 'Quiero información para mi negocio';
+const HELLO_CHAT = 'Hola, quiero información para mi negocio.';
 
 // ---------- Precios (se llenan una sola vez) ----------
 // En pesos colombianos, sin puntos: 1200000. Mientras un valor esté en null,
@@ -73,24 +86,27 @@ const PRICES = {
   planMensual: 69000        // plan mensual suelto
 };
 
-// ---------- Equipo: solo el usuario de GitHub ----------
-// Foto, nombre, descripción y actividad llegan del perfil público de GitHub (js/team.js).
-// El rol es opcional. Agregue solo a quien esté de acuerdo en aparecer.
+// ---------- Equipo ----------
+// Nombre, rol y descripción los escribimos nosotros: el cliente ve lo que queremos mostrar y nada más.
+// De GitHub solo salen la foto (github.com/usuario.png, que no gasta el límite de consultas) y el enlace.
+//   role:  qué hace en los proyectos, sin tecnicismos ("Sistemas y bases de datos", no "Backend .NET")
+//   about: opcional, una frase sobre su trabajo, tratando al cliente de usted
+//   photo: opcional, una foto propia en lugar de la de GitHub ('img/equipo/nombre.jpg')
+// Agregue solo a quien esté de acuerdo en aparecer.
 const TEAM = [
-  { github: 'miguelacaceresrios' },
-  { github: 'miguelacaceresr' },
-  { github: 'lexmurillo' },
-  { github: 'leanf0' },
-  { github: 'HugoReynaldo' },
-  { github: 'tomatitooou' },
-  { github: 'KeynerCaicedo' },
-  { github: 'itiel06' },
-  { github: 'MrDaav'}
+  { github: 'miguelacaceresrios', name: 'Miguel Ángel Cáceres Ríos' },
+  { github: 'lexmurillo', name: 'Edwin Alexander Murillo Morales', role: 'Sistemas y bases de datos' },
+  { github: 'leanf0', name: 'leanf0' },
+  { github: 'HugoReynaldo', name: 'Hugo Moreira' },
+  { github: 'tomatitooou', name: 'Tomás Bustos', role: 'Pruebas de calidad' },
+  { github: 'KeynerCaicedo', name: 'Keyner Caicedo' },
+  { github: 'itiel06', name: 'Itiel Martinez' },
+  { github: 'MrDaav', name: 'Dav' }
 ];
 
-// Cada integrante es un ítem tipo "amigo de consola" en la sección Equipo
+// Cada integrante es un ítem tipo "amigo de consola" en la sección Equipo (js/team.js)
 function person(member) {
-  return { github: member.github, role: member.role, title: member.github, sub: member.role || '', body: '' };
+  return { ...member, title: member.name || member.github, sub: member.role || '', body: member.about || '' };
 }
 
 // Sin jerarquía: el orden se mezcla en cada visita, así nadie aparece siempre de primero
@@ -106,26 +122,28 @@ function shuffled(list) {
 // ---------- Secciones ----------
 const CATS = [
   {
-    // Lo que gana el cliente y por qué elegirnos
+    // Portada (js/home.js): la propuesta y las razones a la vista de una vez, sin clics
     slug: 'inicio',
     label: 'Inicio',
+    view: 'home',
     items: [
       {
         title: 'Software para su negocio',
-        sub: 'Qué hacemos',
+        sub: 'Para negocios pequeños en Colombia',
         body: 'Pasamos sus ventas, inventario y citas del cuaderno o el WhatsApp a un sistema hecho para su negocio.',
-        cta: { label: 'Escríbanos', href: mail(HELLO) }
+        cta: chat('Escríbanos', HELLO_CHAT),
+        cta2: { label: 'Ver planes', section: 'planes' }
       },
       {
         title: 'Precios claros',
         sub: 'Cómo cobramos',
         body: 'Páginas web a precio fijo. Sistemas con un pago inicial bajo y una cuota mensual.',
-        cta: { label: 'Ver planes', section: 'planes' }
+        cta: { label: 'Ver precios', section: 'planes' }
       },
       {
-        title: 'Más rápido y más barato',
+        title: 'Sin empezar de cero',
         sub: 'Base probada',
-        body: 'No empezamos de cero: adaptamos a su negocio una base que ya funciona.'
+        body: 'Adaptamos a su negocio una base que ya funciona. Por eso cuesta menos y está listo antes.'
       },
       {
         title: 'Trato directo',
@@ -134,9 +152,9 @@ const CATS = [
         cta: { label: 'Cómo trabajamos', section: 'como-trabajamos' }
       },
       {
-        title: 'Un equipo joven',
-        sub: 'Por qué existimos',
-        body: 'Cada proyecto le da trabajo a programadores jóvenes que formamos. Siempre lo revisa alguien con experiencia antes de entregarlo.',
+        title: 'Revisado antes de entregar',
+        sub: 'Nuestra regla',
+        body: 'Formamos a programadores jóvenes, y alguien con experiencia revisa cada proyecto antes de entregarlo.',
         cta: { label: 'Conocer el equipo', section: 'equipo' }
       }
     ]
@@ -196,10 +214,10 @@ const CATS = [
           { name: 'Revisión completa', desc: 'De su página o de su sistema.' },
           { name: 'Fallas comunes', desc: 'Las encontramos a tiempo.' },
           { name: 'Prioridades claras', desc: 'Qué corregir primero, sin tecnicismos.' },
-          { name: 'Reporte de hallazgos', desc: 'Documento con los resultados, sin tecnicismos.'}
+          { name: 'Reporte de hallazgos', desc: 'Documento con los resultados, sin tecnicismos.' }
         ],
         pay: 'Se cotiza según su caso',
-        cta: { label: 'Cotizar por correo', href: mail('Cotizar una revisión de seguridad') }
+        cta: chat('Cotizar', 'Hola, quiero cotizar una revisión de seguridad.')
       }
     ]
   },
@@ -222,7 +240,7 @@ const CATS = [
           { name: 'Página Negocio', desc: 'Hasta 5 secciones, catálogo y mapa', amount: PRICES.paginaNegocio }
         ],
         includes: ['Diseño propio', 'Adaptada al celular', 'Botón de WhatsApp'],
-        cta: { label: 'Pedir por correo', href: mail('Quiero una página web') }
+        cta: chat('Pedir', 'Hola, quiero una página web.')
       },
       {
         key: 'sistema',
@@ -235,7 +253,7 @@ const CATS = [
         price: { amount: PRICES.sistemaMensual, unit: 'al mes', from: true },
         terms: { initial: PRICES.sistemaInicial, months: PRICES.contratoMeses },
         includes: ['Ventas y caja', 'Inventario', 'Clientes y citas', 'Reportes', 'Capacitación para su equipo'],
-        cta: { label: 'Cotizar por correo', href: mail('Cotizar un sistema para mi negocio') }
+        cta: chat('Cotizar', 'Hola, quiero cotizar un sistema para mi negocio.')
       },
       {
         key: 'plan-mensual',
@@ -245,19 +263,21 @@ const CATS = [
         body: 'Nos encargamos de que todo siga funcionando.',
         price: { amount: PRICES.planMensual, unit: 'al mes' },
         includes: ['Alojamiento', 'Copias de seguridad', 'Soporte', 'Cambios pequeños', 'Revisión de seguridad básica'],
-        cta: { label: 'Preguntar por correo', href: mail('Información del plan mensual') }
+        cta: chat('Preguntar', 'Hola, quiero información del plan mensual.')
       }
     ]
   },
   {
-    // Portafolio; cierra invitando a escribir
+    // Portafolio; cierra invitando a escribir.
+    // Los proyectos con el título entre [corchetes] no se publican: llénelos y aparecen solos
     slug: 'proyectos',
     label: 'Proyectos',
     items: [
       {
-        title: '[Nombre de la tiquetera]',
+        // Falta el nombre real en el título y una cifra en el texto (eventos publicados o boletas vendidas)
+        title: 'Tiquetera en línea',
         sub: 'Plataforma de eventos',
-        body: 'Plataforma para publicar eventos, vender boletas y controlar el ingreso.\n[Cifra real: eventos publicados o boletas vendidas]'
+        body: 'Plataforma para publicar eventos, vender boletas y controlar el ingreso.'
       },
       {
         title: '[Proyecto 2]',
@@ -273,7 +293,7 @@ const CATS = [
         title: 'Su negocio',
         sub: 'El próximo proyecto',
         body: 'Cuéntenos qué le quita tiempo hoy.',
-        cta: { label: 'Escríbanos', href: mail(HELLO) }
+        cta: chat('Escríbanos', HELLO_CHAT)
       }
     ]
   },
@@ -285,8 +305,8 @@ const CATS = [
       {
         title: 'Conversamos',
         sub: 'Paso 1 de 4',
-        body: 'Nos cuenta cómo funciona su negocio, por correo, llamada o videollamada.',
-        cta: { label: 'Escríbanos', href: mail(HELLO) }
+        body: 'Nos cuenta cómo funciona su negocio, por WhatsApp, llamada o videollamada.',
+        cta: chat('Escríbanos', HELLO_CHAT)
       },
       {
         title: 'Propuesta por escrito',
@@ -302,12 +322,12 @@ const CATS = [
         title: 'Entrega',
         sub: 'Paso 4 de 4',
         body: 'Funcionando, documentado y con capacitación. Si quiere, seguimos con el plan mensual.',
-        cta: { label: 'Empecemos', href: mail(HELLO) }
+        cta: chat('Empecemos', 'Hola, quiero empezar un proyecto para mi negocio.')
       }
     ]
   },
   {
-    // Lista de amigos (perfiles de GitHub), la regla de revisión y la invitación a unirse
+    // Lista de amigos (el equipo), la regla de revisión y la invitación a unirse
     slug: 'equipo',
     label: 'Equipo',
     items: [
@@ -327,7 +347,7 @@ const CATS = [
     ]
   },
   {
-    // Panel propio (js/contact.js): correo grande para copiar o escribir, y qué contarnos
+    // Panel propio (js/contact.js): WhatsApp primero, el correo para copiar o escribir, y qué contarnos
     slug: 'contacto',
     label: 'Contacto',
     view: 'contact',
@@ -336,18 +356,18 @@ const CATS = [
     topics: ['Qué hace su negocio', 'Qué le quita tiempo hoy', 'Cómo lo resuelve ahora', 'Para cuándo lo necesita'],
     items: [
       {
-        key: 'correo',
-        title: 'Correo',
-        sub: EMAIL,
-        body: 'Se abrirá un borrador listo para completar, ya sea por correo o por WhatsApp.',
-        cta: { label: 'Escribir correo', href: mail(HELLO) }
-      },
-      {
         key: 'whatsapp',
         title: 'WhatsApp',
         sub: WHATSAPP_VISIBLE,
-        body: 'Si lo prefiere, también le respondemos por aquí.',
-        cta: { label: 'Escribir por WhatsApp', href: wa('Hola, quiero información para mi negocio.') }
+        body: 'El chat se abre con el mensaje ya escrito.',
+        cta: { label: 'Escribir por WhatsApp', href: wa(HELLO_CHAT) }
+      },
+      {
+        key: 'correo',
+        title: 'Correo',
+        sub: EMAIL,
+        body: 'El botón de correo abre un borrador listo para completar.',
+        cta: { label: 'Escribir correo', href: mail(HELLO) }
       },
       {
         key: 'ubicacion',
@@ -358,3 +378,8 @@ const CATS = [
     ]
   }
 ];
+
+// Un ítem con el título entre [corchetes] todavía es plantilla: se queda fuera de la página
+CATS.forEach((section) => {
+  section.items = section.items.filter((it) => !String(it.title).startsWith('['));
+});

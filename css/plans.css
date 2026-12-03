@@ -130,10 +130,18 @@
   color: var(--soft);
 }
 
+/* Condiciones y total del contrato mínimo: legibles, no letra pequeña */
 .plan-terms {
   margin: var(--space-1) 0 0;
-  font-size: 13px;
-  color: var(--muted);
+  font-size: 14px;
+  color: var(--soft);
+}
+
+.plan-total {
+  margin: var(--space-1) 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg);
 }
 
 .plan-desc {

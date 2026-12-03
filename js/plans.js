@@ -27,12 +27,18 @@ function planCard(it, i) {
   card.append(head, el('h2', 'plan-name', it.title), planPrice(it.price));
   const terms = planTerms(it.terms);
   if (terms) card.append(el('p', 'plan-terms', terms));
+  const total = planTotal(it.terms, it.price);
+  if (total) card.append(el('p', 'plan-total', total));
   card.append(el('p', 'plan-desc', it.body));
   if (it.packages) card.append(planPackages(it.packages));
   card.append(planIncludes(it.includes || []));
 
   const cta = el('a', 'plan-cta', it.cta.label);
   cta.href = it.cta.href;
+  if (it.cta.href.startsWith('http')) {
+    cta.target = '_blank';   // WhatsApp se abre aparte y la página de precios queda abierta
+    cta.rel = 'noopener';
+  }
   card.append(cta);
   return card;
 }
@@ -57,6 +63,13 @@ function planTerms(terms) {
   if (terms.initial != null) parts.push(`Pago inicial de ${money.format(terms.initial)}`);
   if (terms.months != null) parts.push(`contrato mínimo de ${terms.months} meses`); // "6 meses" nunca se parte
   return parts.join(' · ');
+}
+
+// "Total del contrato mínimo: $ 1.484.000" (inicial + cuotas del mínimo). El cliente ve el
+// compromiso completo antes de escribirnos, no por primera vez en la propuesta
+function planTotal(terms, price) {
+  if (!terms || terms.initial == null || terms.months == null || price.amount == null) return '';
+  return `Total del contrato mínimo: ${money.format(terms.initial + terms.months * price.amount)}`;
 }
 
 // Paquetes: el nombre con lo que lo diferencia y, cuando exista, su precio
